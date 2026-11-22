@@ -263,6 +263,26 @@ if(WIN32)
   add_definitions(-D_CRT_NONSTDC_NO_DEPRECATE)
 endif()
 
+# This integration test deliberately uses the public ZeroMQ API directly.
+# Keep it independent of testutil so it also serves as a small API-usage
+# example in the generated Visual Studio solution.
+add_executable(test_core_features test_core_features.cpp)
+if(BUILD_SHARED)
+  target_link_libraries(test_core_features libzmq unity)
+else()
+  target_link_libraries(test_core_features libzmq-static unity)
+endif()
+
+if(WIN32)
+  add_test(
+    NAME test_core_features
+    WORKING_DIRECTORY ${LIBRARY_OUTPUT_PATH}
+    COMMAND test_core_features)
+else()
+  add_test(NAME test_core_features COMMAND test_core_features)
+endif()
+set_tests_properties(test_core_features PROPERTIES TIMEOUT 10)
+
 # Does not work, times out every time
 if(WIN32)
   list(REMOVE_ITEM tests test_many_sockets)
